@@ -1,0 +1,82 @@
+version: 2
+
+models:
+  - name: fact_crypto_price
+    description: "Daily crypto price fact table (OHLC + market cap + volume)"
+    columns:
+      - name: surrogate_key
+        tests: [not_null, unique]
+      - name: date_key
+        tests: [not_null]
+      - name: coin_id
+        tests: [not_null]
+      - name: symbol
+        tests: [not_null]
+      - name: daily_high
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: "daily_high >= daily_low"
+      - name: daily_volume_usd
+        tests:
+          - dbt_utils.expression_is_true:
+              expression: "daily_volume_usd >= 0"
+      - name: market_cap_rank
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 1
+              max_value: 10000
+              inclusive: true
+
+  - name: fact_weather_observation
+    description: "Daily weather observation aggregates per lat/lon"
+    columns:
+      - name: surrogate_key
+        tests: [not_null, unique]
+      - name: observation_date
+        tests: [not_null]
+      - name: avg_temp_celsius
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: -90
+              max_value: 60
+              inclusive: true
+      - name: total_precipitation_mm
+        tests:
+          - dbt_utils.expression_is_true:
+              expression: "total_precipitation_mm >= 0"
+
+  - name: fact_repository_activity
+    description: "Daily GitHub repository activity aggregates"
+    columns:
+      - name: surrogate_key
+        tests: [not_null, unique]
+      - name: event_date
+        tests: [not_null]
+      - name: repo_name
+        tests: [not_null]
+      - name: total_events
+        tests:
+          - dbt_utils.expression_is_true:
+              expression: "total_events >= 0"
+
+  - name: dim_date
+    columns:
+      - name: date_key
+        tests: [not_null, unique]
+      - name: full_date
+        tests: [not_null, unique]
+
+  - name: dim_currency
+    columns:
+      - name: currency_key
+        tests: [not_null, unique]
+      - name: currency_code
+        tests: [not_null, unique]
+
+  - name: dim_repository
+    columns:
+      - name: repository_key
+        tests: [not_null, unique]
+      - name: repo_name
+        tests: [not_null, unique]

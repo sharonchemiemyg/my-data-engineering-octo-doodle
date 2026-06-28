@@ -1,0 +1,30 @@
+source: open_meteo
+display_name: "Open-Meteo Weather"
+base_url: https://api.open-meteo.com/v1
+auth:
+  type: none
+
+endpoints:
+  - name: forecast
+    path: /forecast
+    method: GET
+    params:
+      latitude: ["-1.2921", "40.7128", "51.5074", "35.6762", "48.8566"]
+      longitude: ["36.8219", "-74.0060", "-0.1278", "139.6503", "2.3522"]
+      hourly: temperature_2m,precipitation,windspeed_10m,weathercode
+      timezone: auto
+      forecast_days: 7
+    pagination:
+      type: none
+    incremental:
+      enabled: true
+      cursor_field: time
+      cursor_type: datetime
+    destination:
+      bronze_schema: bronze
+      bronze_table: weather_forecast
+      partition_by: [date_trunc('day', time)]
+
+schedule:
+  cron: "0 */6 * * *"
+  catchup: false

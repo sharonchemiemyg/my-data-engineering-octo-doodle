@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          pip install -r airflow/requirements.txt
+          pip install ruff pytest pyyaml
+
+      - name: Lint (ruff)
+        run: ruff check airflow/ --select E,F,W
+
+      - name: Validate config YAML files
+        run: python scripts/validate_configs.py
+
+      - name: Run unit tests
+        run: pytest tests/ -v
+
+  dbt-compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dbt
+        run: pip install dbt-core dbt-trino dbt-utils
+
+      - name: dbt deps
+        run: cd dbt && dbt deps
+
+      - name: dbt compile (dry-run, no DB needed)
+        run: cd dbt && dbt compile --profiles-dir . --target dev
+        env:
+          TRINO_HOST: localhost
+          TRINO_PORT: "8085"
+          TRINO_USER: trino

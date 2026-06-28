@@ -1,0 +1,42 @@
+source: coingecko
+display_name: "CoinGecko Cryptocurrency"
+base_url: https://api.coingecko.com/api/v3
+auth:
+  type: none
+
+endpoints:
+  - name: coin_markets
+    path: /coins/markets
+    method: GET
+    params:
+      vs_currency: usd
+      order: market_cap_desc
+      per_page: 250
+      sparkline: false
+      price_change_percentage: 1h,24h,7d
+    pagination:
+      type: page_param
+      param: page
+      start_page: 1
+      max_pages: 4
+    incremental:
+      enabled: false
+    destination:
+      bronze_schema: bronze
+      bronze_table: crypto_coin_markets
+      partition_by: [date_trunc('day', _loaded_at)]
+
+  - name: global
+    path: /global
+    method: GET
+    pagination:
+      type: none
+    incremental:
+      enabled: false
+    destination:
+      bronze_schema: bronze
+      bronze_table: crypto_global
+
+schedule:
+  cron: "*/15 * * * *"
+  catchup: false

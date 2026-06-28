@@ -1,0 +1,79 @@
+source: github
+display_name: "GitHub REST API"
+base_url: https://api.github.com
+auth:
+  type: bearer_token
+  env_var: GITHUB_TOKEN
+
+endpoints:
+  - name: repo_events
+    path: /repos/{owner}/{repo}/events
+    method: GET
+    path_params:
+      - owner: apache
+        repo: airflow
+      - owner: dbt-labs
+        repo: dbt-core
+      - owner: apache
+        repo: iceberg
+    headers:
+      Accept: application/vnd.github+json
+      X-GitHub-Api-Version: "2022-11-28"
+    pagination:
+      type: link_header
+      max_pages: 10
+    incremental:
+      enabled: true
+      cursor_field: created_at
+      cursor_type: datetime
+    destination:
+      bronze_schema: bronze
+      bronze_table: github_repo_events
+      partition_by: [date_trunc('day', created_at), repo_name]
+
+  - name: repo_commits
+    path: /repos/{owner}/{repo}/commits
+    method: GET
+    path_params:
+      - owner: apache
+        repo: airflow
+      - owner: dbt-labs
+        repo: dbt-core
+    headers:
+      Accept: application/vnd.github+json
+      X-GitHub-Api-Version: "2022-11-28"
+    params:
+      per_page: 100
+    pagination:
+      type: link_header
+      max_pages: 5
+    incremental:
+      enabled: true
+      cursor_field: commit.committer.date
+      cursor_type: datetime
+    destination:
+      bronze_schema: bronze
+      bronze_table: github_commits
+
+  - name: pull_requests
+    path: /repos/{owner}/{repo}/pulls
+    method: GET
+    path_params:
+      - owner: apache
+        repo: airflow
+    params:
+      state: all
+      per_page: 100
+    pagination:
+      type: link_header
+      max_pages: 10
+    incremental:
+      enabled: true
+      cursor_field: updated_at
+    destination:
+      bronze_schema: bronze
+      bronze_table: github_pull_requests
+
+schedule:
+  cron: "0 * * * *"
+  catchup: false

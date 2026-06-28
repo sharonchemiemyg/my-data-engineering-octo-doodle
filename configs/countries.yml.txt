@@ -1,0 +1,23 @@
+source: rest_countries
+display_name: "REST Countries"
+base_url: https://restcountries.com/v3.1
+auth:
+  type: none
+
+endpoints:
+  - name: all_countries
+    path: /all
+    method: GET
+    params:
+      fields: name,cca2,cca3,region,subregion,population,area,capital,languages,currencies,timezones,latlng
+    pagination:
+      type: none
+    incremental:
+      enabled: false
+    destination:
+      bronze_schema: bronze
+      bronze_table: countries
+
+schedule:
+  cron: "0 0 * * 0"
+  catchup: false

@@ -1,0 +1,55 @@
+version: 2
+
+sources:
+  - name: bronze_raw
+    description: "Raw data ingested from external APIs into MinIO/Iceberg Bronze layer"
+    database: iceberg
+    schema: bronze
+    freshness:
+      warn_after: {count: 12, period: hour}
+      error_after: {count: 24, period: hour}
+    loaded_at_field: _loaded_at
+
+    tables:
+      - name: crypto_coin_markets
+        description: "CoinGecko top 1000 coins by market cap"
+        freshness:
+          warn_after: {count: 1, period: hour}
+          error_after: {count: 3, period: hour}
+        columns:
+          - name: id
+            tests: [not_null]
+          - name: symbol
+            tests: [not_null]
+          - name: current_price
+            tests: [not_null]
+
+      - name: weather_forecast
+        description: "Open-Meteo hourly forecasts for tracked cities"
+        columns:
+          - name: time
+            tests: [not_null]
+
+      - name: github_repo_events
+        description: "GitHub event stream for tracked repositories"
+        columns:
+          - name: id
+            tests: [not_null]
+
+      - name: github_commits
+        description: "Commits for tracked repositories"
+
+      - name: github_pull_requests
+        description: "Pull requests for tracked repositories"
+
+      - name: exchange_rates
+        description: "Daily FX rates from Frankfurter (ECB data)"
+        freshness:
+          warn_after: {count: 26, period: hour}
+          error_after: {count: 50, period: hour}
+
+      - name: countries
+        description: "Reference country data from REST Countries"
+        freshness:
+          warn_after: {count: 8, period: day}
+          error_after: {count: 15, period: day}

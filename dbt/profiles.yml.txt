@@ -1,0 +1,27 @@
+data_warehouse:
+  target: dev
+  outputs:
+    dev:
+      type: trino
+      method: none
+      host: "{{ env_var('TRINO_HOST', 'localhost') }}"
+      port: "{{ env_var('TRINO_PORT', '8085') | int }}"
+      user: "{{ env_var('TRINO_USER', 'trino') }}"
+      database: iceberg
+      schema: bronze
+      threads: 4
+      http_scheme: http
+      session_properties:
+        query_max_run_time: 5d
+        exchange_compression: true
+
+    prod:
+      type: trino
+      method: none
+      host: "{{ env_var('TRINO_HOST') }}"
+      port: "{{ env_var('TRINO_PORT', '8085') | int }}"
+      user: "{{ env_var('TRINO_USER', 'trino') }}"
+      database: iceberg
+      schema: bronze
+      threads: 8
+      http_scheme: http

@@ -1,0 +1,38 @@
+source: frankfurter
+display_name: "Frankfurter Exchange Rates"
+base_url: https://api.frankfurter.app
+auth:
+  type: none
+
+endpoints:
+  - name: latest_rates
+    path: /latest
+    method: GET
+    params:
+      from: USD
+      to: EUR,GBP,JPY,KES,CHF,AUD,CAD,CNY,INR
+    pagination:
+      type: none
+    incremental:
+      enabled: true
+      cursor_field: date
+      cursor_type: date
+    destination:
+      bronze_schema: bronze
+      bronze_table: exchange_rates
+      partition_by: [date]
+
+  - name: currencies
+    path: /currencies
+    method: GET
+    pagination:
+      type: none
+    incremental:
+      enabled: false
+    destination:
+      bronze_schema: bronze
+      bronze_table: currencies
+
+schedule:
+  cron: "0 18 * * 1-5"
+  catchup: false
